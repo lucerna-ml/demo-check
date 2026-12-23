@@ -27,7 +27,11 @@
 <p>Did you hear a rising tone?
   <button class="heard" aria-pressed="false">Yes</button><button class="heard" aria-pressed="false">No</button></p>
 
-<h2>2. Send the report</h2>
+<h2>2. Microphone (optional)</h2>
+<p>Only if microphones are allowed on this computer. Otherwise, skip this step.</p>
+<p><button id="mic">Test microphone</button> <span id="micnote" role="status">Choose Allow if asked, then talk for five seconds. Nothing is recorded.</span></p>
+
+<h2>3. Send the report</h2>
 <p><button id="copy">Copy report</button> <span id="copied" role="status">Then paste it into an email reply.</span></p>
 <textarea id="report" readonly aria-label="Report">Checking…</textarea>
 
@@ -37,10 +41,10 @@
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
-const S = { video: "not played", sound: "not answered", live: "checking", animation: "running", rows: [] };
+const S = { video: "not played", sound: "not answered", mic: "not tested", live: "checking", animation: "running", rows: [] };
 
 function render() {
-  const rows = [["Live demo", S.live], ["Video", S.video], ["Sound heard", S.sound], ["Animation", S.animation], ...S.rows];
+  const rows = [["Live demo", S.live], ["Video", S.video], ["Sound heard", S.sound], ["Microphone", S.mic], ["Animation", S.animation], ...S.rows];
   $("table").replaceChildren(...rows.map((r) => {
     const tr = document.createElement("tr");
     for (const text of r) tr.appendChild(document.createElement("td")).textContent = text;
@@ -122,6 +126,35 @@ function wasmInWorker() {
   });
 }
 
+// Listens for five seconds and keeps only the loudest level.
+async function microphone() {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return "not available in this browser";
+  let stream, audio;
+  try {
+    // Time to answer the browser's question. If the answer comes later, close the microphone again.
+    const asked = navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    try { stream = await limit(asked, 60000); } catch (e) { asked.then((s) => s.getTracks().forEach((t) => t.stop()), () => {}); throw e; }
+    audio = new AudioContext();
+    await limit(audio.resume(), 3000);
+    const meter = audio.createAnalyser(), wave = new Float32Array(meter.fftSize);
+    audio.createMediaStreamSource(stream).connect(meter);
+    let peak = 0;
+    for (let left = 50; left > 0; left--) {
+      $("micnote").textContent = "Talk now: " + Math.ceil(left / 10);
+      await new Promise((r) => setTimeout(r, 100));
+      meter.getFloatTimeDomainData(wave);
+      for (const v of wave) peak = Math.max(peak, Math.abs(v));
+    }
+    const level = "loudest level " + (100 * peak).toFixed(1) + "%";
+    return peak >= 0.02 ? "works (" + level + ")" : "allowed, but " + (peak ? "very quiet" : "silent") + " (" + level + ")";
+  } catch (e) {
+    return { NotFoundError: "none found", NotAllowedError: "blocked or not allowed", NotReadableError: "found, but in use or blocked by the system" }[e.name] || "failed: " + (e.message || e.name);
+  } finally {
+    if (stream) stream.getTracks().forEach((t) => t.stop());
+    if (audio) audio.close();
+  }
+}
+
 // Scrolls a color pattern with moving text at 1920 x 1080 for two seconds and times the frames.
 async function animation() {
   const W = 800, H = 80, c = document.createElement("canvas"), small = document.createElement("canvas");
@@ -198,6 +231,14 @@ const answers = [...document.querySelectorAll(".heard")];
 for (const b of answers) b.onclick = () => {
   for (const x of answers) x.setAttribute("aria-pressed", String(x === b));
   S.sound = b.textContent.toLowerCase(); render();
+};
+$("mic").onclick = async () => {
+  $("mic").disabled = true;
+  $("micnote").textContent = "Choose Allow if the browser asks.";
+  S.mic = await microphone();
+  $("micnote").textContent = "Microphone: " + S.mic + ".";
+  $("mic").disabled = false;
+  render();
 };
 $("copy").onclick = async () => {
   let ok = false;
