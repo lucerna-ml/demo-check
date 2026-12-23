@@ -6,608 +6,206 @@
 <title>demo-check</title>
 <link rel="icon" href="data:,">
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#1d2330; --muted:#5d6675; --line:#e3e6eb;
-          --ok:#1f7a3f; --okbg:#e3f4e8; --warn:#8a5a00; --warnbg:#fdf1d8; --bad:#a32020; --badbg:#fbe4e4;
-          --info:#3d4a5c; --infobg:#e9edf3; --accent:#2f5bd3; }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink);
-         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
-  h1 { font-size: 26px; margin: 0 0 4px; letter-spacing: -0.01em; }
-  h2 { font-size: 17px; margin: 0 0 10px; }
-  p { margin: 0 0 10px; }
-  .muted { color: var(--muted); }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px; margin:16px 0; }
-  .tier { display:flex; gap:12px; align-items:flex-start; padding:10px 0; border-top:1px solid var(--line); }
-  .tier:first-of-type { border-top:none; }
-  .tier b { display:block; }
-  .pill { flex:0 0 auto; min-width:92px; text-align:center; font-size:12px; font-weight:600; letter-spacing:.02em;
-          padding:3px 10px; border-radius:999px; background:var(--infobg); color:var(--info); text-transform:uppercase; }
-  .ok   { background:var(--okbg);   color:var(--ok); }
-  .warn { background:var(--warnbg); color:var(--warn); }
-  .bad  { background:var(--badbg);  color:var(--bad); }
-  table { width:100%; border-collapse:collapse; font-size:14px; }
-  td { padding:6px 8px; border-top:1px solid var(--line); vertical-align:top; }
-  td:first-child { color:var(--muted); width:32%; }
-  td.st { width:70px; text-align:right; }
-  button, .btn { font:inherit; border:1px solid var(--line); background:#fff; border-radius:7px; padding:6px 12px; cursor:pointer;
-                 color:var(--ink); text-decoration:none; display:inline-block; }
-  button.primary, .btn.primary { background:var(--accent); border-color:var(--accent); color:#fff; }
-  button:disabled { opacity:.5; cursor:default; }
-  .drop { border:2px dashed #c6ccd6; border-radius:10px; padding:18px; text-align:center; color:var(--muted); }
-  .drop.over { border-color:var(--accent); background:#eef3ff; }
-  .drop button { margin:4px; }
-  .spec { display:block; width:100%; background:#000; border-radius:6px; margin-top:10px; image-rendering:auto; }
-  #zoom { height:200px; }
-  #overview { height:70px; cursor:pointer; }
-  #media video, #media audio, #video-test video { width:100%; max-height:300px; margin-top:12px; background:#000; border-radius:6px; }
-  #media audio { background:none; }
-  textarea { width:100%; height:240px; font:12px/1.45 ui-monospace, SFMono-Regular, Consolas, monospace; border:1px solid var(--line);
-             border-radius:7px; padding:10px; background:#fbfbfc; }
-  code { font:13px ui-monospace, SFMono-Regular, Consolas, monospace; background:var(--infobg); padding:1px 5px; border-radius:4px; }
-  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:8px; }
-  footer { color:var(--muted); font-size:13px; text-align:center; margin-top:24px; }
-  .hidden { display:none; }
+  body { margin:0 auto; max-width:720px; padding:24px 16px 48px; color:#1d2330; background:#fff;
+         font:16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1 { font-size:26px; margin:0; } h2 { font-size:18px; margin:32px 0 8px; } p { margin:4px 0 12px; }
+  video { display:block; width:100%; max-width:480px; background:#000; margin-bottom:12px; }
+  table { width:100%; border-collapse:collapse; } td { padding:6px 8px 6px 0; border-top:1px solid #dfe3e9; vertical-align:top; overflow-wrap:anywhere; }
+  td:first-child { width:38%; color:#566071; }
+  #anim { position:fixed; right:12px; bottom:12px; width:320px; height:180px; pointer-events:none; }
+  button { font:inherit; padding:7px 14px; margin:0 6px 6px 0; border:1px solid #8a94a3; border-radius:6px; background:#fff; color:inherit; cursor:pointer; }
+  button[aria-pressed=true], #copy { background:#234fc4; border-color:#234fc4; color:#fff; }
+  textarea { box-sizing:border-box; width:100%; height:230px; margin-top:6px; font:13px/1.45 Consolas, ui-monospace, monospace; }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <h1>demo-check</h1>
-    <p class="muted">Checks whether this computer's browser can run an offline, in-browser speech demo.
-      Everything runs on this computer. Nothing is sent anywhere.</p>
-  </header>
+<h1>demo-check</h1>
+<p>Checks whether this computer can run an in-browser demo. Nothing is installed, and nothing is sent anywhere.</p>
 
-  <section class="card" id="verdict">
-    <h2>Can the demo run here?</h2>
-    <div class="tier"><span class="pill" id="t1">checking</span><div><b>1. Live in the browser</b><span class="muted" id="t1n">Running checks…</span></div></div>
-    <div class="tier"><span class="pill" id="t2">checking</span><div><b>2. Offline copy with the Python server</b><span class="muted" id="t2n"></span></div></div>
-    <div class="tier"><span class="pill" id="t3">checking</span><div><b>3. Recorded video</b><span class="muted" id="t3n"></span></div></div>
-  </section>
+<h2>1. Play the video</h2>
+<video id="video" src="test-video.mp4" controls playsinline preload="metadata"></video>
+<p>Did you hear a rising tone?
+  <button class="heard" aria-pressed="false">Yes</button><button class="heard" aria-pressed="false">No</button></p>
 
-  <section class="card">
-    <h2>Spectrogram test</h2>
-    <p class="muted">Drop an audio or video file to see what a speech model would "hear". The file stays on this computer.</p>
-    <div class="drop" id="drop">
-      Drop a file here, or
-      <button id="pick">choose a file</button>
-      <button id="gen" class="primary">use a test signal</button>
-      <input type="file" id="file" accept="audio/*,video/*" hidden>
-    </div>
-    <div id="media"></div>
-    <canvas id="zoom" class="spec hidden" title="8 seconds around the playhead"></canvas>
-    <canvas id="overview" class="spec hidden" title="Whole file. Click to jump."></canvas>
-    <p class="muted" id="spec-info" style="margin-top:8px"></p>
-  </section>
+<h2>2. Send the report</h2>
+<p><button id="copy">Copy report</button> <span id="copied" role="status">Then paste it into an email reply.</span></p>
+<textarea id="report" readonly aria-label="Report">Checking…</textarea>
 
-  <section class="card">
-    <h2>Speed test</h2>
-    <p class="muted">How fast this computer turns audio into a spectrogram with WebAssembly. A rough guide to CPU speed; browsers don't reveal clock speed.</p>
-    <table id="bench-table"><tr><td>Status</td><td>Waiting for checks…</td><td class="st"></td></tr></table>
-    <div class="row"><button id="bench" disabled>Run again</button></div>
-  </section>
-
-  <section class="card">
-    <h2>Recorded video test</h2>
-    <p class="muted">Plays a 6-second test clip (MP4: H.264 video, AAC audio) with a rising tone.</p>
-    <div class="row"><button id="play-test">Play test video</button><span id="video-result" class="muted"></span></div>
-    <div id="video-test"></div>
-  </section>
-
-  <section class="card">
-    <h2>Details</h2>
-    <table id="details"></table>
-  </section>
-
-  <section class="card">
-    <h2>Report</h2>
-    <p class="muted">Copy this and paste it into an email reply. It contains only what's shown on this page.</p>
-    <textarea id="report" readonly></textarea>
-    <div class="row"><button id="copy" class="primary">Copy report</button><button id="save">Save as text file</button><span id="copied" class="muted"></span></div>
-  </section>
-
-  <section class="card" id="offline">
-    <h2>Run it offline</h2>
-    <p>Download the offline copy, unzip it, then run the server in that folder:</p>
-    <p><code>python3 serve.py</code> on macOS or Linux, <code>py serve.py</code> on Windows. It opens <code>http://127.0.0.1:8000</code> in your browser.</p>
-    <p class="muted">The server is a short, readable Python script using only the standard library. It listens only on this computer.</p>
-    <a class="btn primary" href="demo-check-offline.zip" download>Download offline copy (zip)</a>
-  </section>
-
-  <footer>No analytics, no external files, no network requests beyond this page's own files.</footer>
-</main>
+<h2>This computer</h2>
+<table id="table"></table>
 
 <script>
 "use strict";
-const CORE_SRC = "// Shared DSP helpers. Used on the page, inside Web Workers (via toString), and by tests in Node.\nvar DC = (function () {\n  function makeTables(sr, win, hop, nfft, nMels, fmin, fmax) {\n    var nbins = nfft / 2 + 1, i, k, m;\n    var window = new Float32Array(win);\n    for (i = 0; i < win; i++) window[i] = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / win);\n    var cos = new Float32Array(nfft / 2), sin = new Float32Array(nfft / 2);\n    for (k = 0; k < nfft / 2; k++) { cos[k] = Math.cos((2 * Math.PI * k) / nfft); sin[k] = Math.sin((2 * Math.PI * k) / nfft); }\n    var bits = Math.round(Math.log2(nfft)), bitrev = new Int32Array(nfft);\n    for (i = 0; i < nfft; i++) { var r = 0, x = i; for (var b = 0; b < bits; b++) { r = (r << 1) | (x & 1); x >>= 1; } bitrev[i] = r; }\n    var mel = function (f) { return 1127 * Math.log(1 + f / 700); };\n    var imel = function (q) { return 700 * (Math.exp(q / 1127) - 1); };\n    var lo = mel(fmin), hi = mel(fmax), pts = [];\n    for (i = 0; i < nMels + 2; i++) pts.push(imel(lo + ((hi - lo) * i) / (nMels + 1)));\n    var W = new Float32Array(nMels * nbins);\n    for (m = 0; m < nMels; m++) {\n      var l = pts[m], c = pts[m + 1], rr = pts[m + 2];\n      for (k = 0; k < nbins; k++) {\n        var f = (k * sr) / nfft, w = 0;\n        if (f > l && f < c) w = (f - l) / (c - l);\n        else if (f >= c && f < rr) w = (rr - f) / (rr - c);\n        W[m * nbins + k] = w;\n      }\n    }\n    return { sr: sr, win: win, hop: hop, nfft: nfft, nMels: nMels, nbins: nbins, window: window, cos: cos, sin: sin, bitrev: bitrev, W: W };\n  }\n\n  function createRunner(instance, T) {\n    var ex = instance.exports;\n    return function run(audio) {\n      ex.reset();\n      var nS = audio.length;\n      var frames = nS < T.win ? 0 : 1 + Math.floor((nS - T.win) / T.hop);\n      var pA = ex.alloc(nS * 4), pWin = ex.alloc(T.win * 4), pC = ex.alloc(T.nfft * 2), pS = ex.alloc(T.nfft * 2);\n      var pB = ex.alloc(T.nfft * 4), pW = ex.alloc(T.W.length * 4), pO = ex.alloc(Math.max(1, frames * T.nMels) * 4);\n      var pScr = ex.alloc((2 * T.nfft + T.nbins) * 4);\n      if (!pScr) throw new Error(\"WebAssembly out of memory\");\n      var buf = ex.memory.buffer;\n      new Float32Array(buf, pA, nS).set(audio);\n      new Float32Array(buf, pWin, T.win).set(T.window);\n      new Float32Array(buf, pC, T.nfft / 2).set(T.cos);\n      new Float32Array(buf, pS, T.nfft / 2).set(T.sin);\n      new Int32Array(buf, pB, T.nfft).set(T.bitrev);\n      new Float32Array(buf, pW, T.W.length).set(T.W);\n      var n = ex.spectrogram(pA, nS, T.win, T.hop, T.nfft, pWin, pC, pS, pB, pW, T.nMels, pO, pScr);\n      return new Float32Array(ex.memory.buffer, pO, n * T.nMels).slice();\n    };\n  }\n\n  // Seconds of 16 kHz audio turned into a spectrogram per second of wall time.\n  function bench(run, sr, ms) {\n    var secs = 10, audio = new Float32Array(sr * secs), s = 12345;\n    for (var i = 0; i < audio.length; i++) { s = (s * 1103515245 + 12345) & 0x7fffffff; audio[i] = (s / 0x7fffffff - 0.5) * 0.1; }\n    run(audio);\n    var t0 = performance.now(), n = 0;\n    do { run(audio); n++; } while (performance.now() - t0 < ms);\n    return (n * secs) / ((performance.now() - t0) / 1000);\n  }\n\n  return { makeTables: makeTables, createRunner: createRunner, bench: bench };\n})();\nif (typeof module !== \"undefined\") module.exports = DC;\n";
-const DC = new Function(CORE_SRC + "\nreturn DC;")();
-const VERSION = "1.0";
-const SR = 16000, WIN = 400, HOP = 160, NFFT = 512, NMELS = 80, FMIN = 20, FMAX = 7600;
-const MAX_SECONDS = 20 * 60;
-
-function b64(s) { const bin = atob(s), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
-const WASM = { base: b64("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"), simd: b64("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") };
-const MAGMA = (() => { const h = "00000401000501010601010802010902020b02020d03030f03031204041405041606051806051a07061c08071e0907200a08220b09240c09260d0a290e0b2b100b2d110c2f120d31130d34140e36150e38160f3b180f3d19103f1a10421c10441d11471e114920114b21114e22115024125325125527125829115a2a115c2c115f2d11612f116331116533106734106936106b38106c390f6e3b0f703d0f713f0f72400f74420f75440f764510774710784910784a10794c117a4e117b4f127b51127c52137c54137d56147d57157e59157e5a167e5c167f5d177f5f187f601880621980641a80651a80671b80681c816a1c816b1d816d1d816e1e81701f81721f817320817521817621817822817922827b23827c23827e24828025828125818326818426818627818827818928818b29818c29818e2a81902a81912b81932b80942c80962c80982d80992d809b2e7f9c2e7f9e2f7fa02f7fa1307ea3307ea5317ea6317da8327daa337dab337cad347cae347bb0357bb2357bb3367ab5367ab73779b83779ba3878bc3978bd3977bf3a77c03a76c23b75c43c75c53c74c73d73c83e73ca3e72cc3f71cd4071cf4070d0416fd2426fd3436ed5446dd6456cd8456cd9466bdb476adc4869de4968df4a68e04c67e24d66e34e65e44f64e55064e75263e85362e95462ea5661eb5760ec5860ed5a5fee5b5eef5d5ef05f5ef1605df2625df2645cf3655cf4675cf4695cf56b5cf66c5cf66e5cf7705cf7725cf8745cf8765cf9785df9795df97b5dfa7d5efa7f5efa815ffb835ffb8560fb8761fc8961fc8a62fc8c63fc8e64fc9065fd9266fd9467fd9668fd9869fd9a6afd9b6bfe9d6cfe9f6dfea16efea36ffea571fea772fea973feaa74feac76feae77feb078feb27afeb47bfeb67cfeb77efeb97ffebb81febd82febf84fec185fec287fec488fec68afec88cfeca8dfecc8ffecd90fecf92fed194fed395fed597fed799fed89afdda9cfddc9efddea0fde0a1fde2a3fde3a5fde5a7fde7a9fde9aafdebacfcecaefceeb0fcf0b2fcf2b4fcf4b6fcf6b8fcf7b9fcf9bbfcfbbdfcfdbf", u = new Uint8Array(h.length / 2); for (let i = 0; i < u.length; i++) u[i] = parseInt(h.substr(i * 2, 2), 16); return u; })();
-
 const $ = (id) => document.getElementById(id);
-const R = { details: [], tiers: {}, bench: [], spec: null, video: null, isolation: "" };
-const isLocalHost = ["127.0.0.1", "localhost", "[::1]"].includes(location.hostname);
-const openedFrom = location.protocol === "file:" ? "file (opened directly)"
-  : isLocalHost ? "local server (" + location.host + ")" : "web (" + location.host + ")";
+const S = { video: "not played", sound: "not answered", live: "checking", animation: "running", rows: [] };
 
-// ---------- Cross-origin isolation (needed for WebAssembly threads) ----------
-async function ensureIsolation() {
-  if (window.crossOriginIsolated) {
-    return navigator.serviceWorker && navigator.serviceWorker.controller ? "service worker" : "server headers";
-  }
-  if (location.protocol === "file:") return "unavailable: page opened as a file";
-  if (!("serviceWorker" in navigator)) return "unavailable: service workers not supported or disabled";
+function render() {
+  const rows = [["Live demo", S.live], ["Video", S.video], ["Sound heard", S.sound], ["Animation", S.animation], ...S.rows];
+  $("table").replaceChildren(...rows.map((r) => {
+    const tr = document.createElement("tr");
+    for (const text of r) tr.appendChild(document.createElement("td")).textContent = text;
+    return tr;
+  }));
+  $("report").value = ["demo-check report, " + new Date().toString(), "",
+    ...rows.map(([k, v]) => k + ": " + v), "", "User agent: " + navigator.userAgent].join("\n");
+}
+
+// Never let one stuck browser call hold up the report.
+const limit = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error("timed out")), ms))]);
+async function attempt(fn, ms = 5000) {
+  try { return await limit(fn(), ms); } catch (e) { return "failed: " + (e.message || e); }
+}
+
+// WebAssembly threads need two response headers. GitHub Pages can't set them, so sw.js adds them.
+async function isolate() {
+  if (window.crossOriginIsolated || location.protocol === "file:" || !navigator.serviceWorker) return;
   try {
     await navigator.serviceWorker.register("sw.js");
-    if (!navigator.serviceWorker.controller) {
-      await navigator.serviceWorker.ready;
-      if (!sessionStorage.getItem("dc-reloaded")) { sessionStorage.setItem("dc-reloaded", "1"); location.reload(); return "reloading"; }
+    await limit(navigator.serviceWorker.ready, 5000);
+    if (!sessionStorage.getItem("reloaded")) {
+      sessionStorage.setItem("reloaded", "1");
+      location.reload();
+      await new Promise(() => {});
     }
-    return "unavailable: service worker could not add the headers";
-  } catch (e) {
-    return "unavailable: service worker blocked (" + e.message + ")";
-  }
+  } catch (e) { /* reported below as "threads: no" */ }
 }
 
-// ---------- Checks ----------
-function add(label, value, status) { R.details.push({ label, value, status: status || "info" }); }
-
-async function browserInfo() {
-  let browser = "", os = "", arch = "";
-  const uad = navigator.userAgentData;
-  if (uad && uad.getHighEntropyValues) {
+async function system() {
+  const ua = navigator.userAgent, data = navigator.userAgentData;
+  let m = ua.match(/(Edg|Firefox)\/([\d.]+)/) || ua.match(/(Chrome)\/([\d.]+)/) || ua.match(/(Version)\/([\d.]+)/);
+  let browser = m ? ({ Edg: "Microsoft Edge", Version: "Safari" }[m[1]] || m[1]) + " " + m[2] : "unknown";
+  let os = /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "unknown";
+  if (data && data.getHighEntropyValues) {
     try {
-      const h = await uad.getHighEntropyValues(["platformVersion", "architecture", "bitness", "fullVersionList"]);
-      const list = (h.fullVersionList || []).filter((b) => !/not[^a-z]*a[^a-z]*brand/i.test(b.brand));
-      const prefer = ["Microsoft Edge", "Google Chrome", "Opera", "Brave", "Vivaldi", "HeadlessChrome", "Chromium"];
-      let b = null;
-      for (const name of prefer) { b = list.find((x) => x.brand === name); if (b) break; }
-      b = b || list[0];
+      const h = await limit(data.getHighEntropyValues(["platformVersion", "architecture", "bitness", "fullVersionList"]), 3000);
+      const list = (h.fullVersionList || []).filter((b) => !/not.*brand/i.test(b.brand));
+      const b = list.find((x) => x.brand !== "Chromium") || list[0];
       if (b) browser = b.brand + " " + b.version;
-      os = uad.platform || "";
-      if (os === "Windows" && h.platformVersion) os = parseInt(h.platformVersion, 10) >= 13 ? "Windows 11" : "Windows 10";
-      else if (h.platformVersion) os += " " + h.platformVersion;
-      if (h.architecture) arch = h.architecture + (h.bitness ? " " + h.bitness + "-bit" : "");
-    } catch (e) { /* fall through */ }
+      os = data.platform === "Windows"
+        ? (parseInt(h.platformVersion, 10) >= 13 ? "Windows 11" : "Windows 10 or older")
+        : (data.platform || os) + " " + (h.platformVersion || "");
+      if (h.architecture) os += " (" + h.architecture + " " + h.bitness + "-bit)";
+    } catch (e) { /* keep the user agent values */ }
   }
-  const ua = navigator.userAgent;
-  if (!browser) {
-    const m = ua.match(/(Edg|Firefox|Chrome|Version)\/([\d.]+)/);
-    browser = m ? ({ Edg: "Microsoft Edge", Firefox: "Firefox", Chrome: "Chrome", Version: "Safari" }[m[1]] + " " + m[2]) : "unknown";
-  }
-  if (!os) os = /Windows/.test(ua) ? "Windows" : /Mac OS X/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "unknown";
-  return { browser, os, arch, ua };
+  return { browser, os };
 }
 
-function workerSource() {
-  return CORE_SRC + `
-let run = null;
-onmessage = async (e) => {
-  try {
-    if (e.data.bytes) {
-      const { instance } = await WebAssembly.instantiate(e.data.bytes);
-      run = DC.createRunner(instance, DC.makeTables(${SR}, ${WIN}, ${HOP}, ${NFFT}, ${NMELS}, ${FMIN}, ${FMAX}));
-      postMessage({ ready: true });
-    } else if (e.data.go) {
-      postMessage({ x: DC.bench(run, ${SR}, e.data.ms) });
-    } else if (e.data.ping) {
-      postMessage({ pong: true });
-    }
-  } catch (err) { postMessage({ error: String(err) }); }
-};`;
-}
-let workerURL = null;
-function makeWorker() {
-  if (!workerURL) workerURL = URL.createObjectURL(new Blob([workerSource()], { type: "text/javascript" }));
-  return new Worker(workerURL);
-}
-function ask(w, msg, key, timeoutMs) {
-  return new Promise((resolve, reject) => {
-    const t = setTimeout(() => reject(new Error("timed out")), timeoutMs);
-    w.onmessage = (e) => { if (e.data.error) { clearTimeout(t); reject(new Error(e.data.error)); } else if (e.data[key] !== undefined) { clearTimeout(t); resolve(e.data); } };
-    w.onerror = (e) => { clearTimeout(t); reject(new Error(e.message || "worker error")); };
-    w.postMessage(msg);
-  });
+async function gpu() {
+  if (!navigator.gpu) return "not available";
+  const adapter = await navigator.gpu.requestAdapter();
+  if (!adapter) return "no adapter";
+  (await adapter.requestDevice()).destroy();
+  const i = adapter.info || {};
+  return "yes" + ([i.vendor, i.architecture].some(Boolean) ? " (" + [i.vendor, i.architecture].filter(Boolean).join(" ") + ")" : "");
 }
 
-async function runChecks() {
-  R.details = [];
-  const bi = await browserInfo();
-  R.browser = bi;
-  add("Browser", bi.browser);
-  add("Operating system", bi.os + (bi.arch ? " (" + bi.arch + ")" : ""));
-  add("Opened from", openedFrom);
-  add("Network", navigator.onLine ? "online (not needed)" : "offline (fine)");
+function graphics() {
+  const gl = document.createElement("canvas").getContext("webgl");
+  if (!gl) return "not available";
+  const ext = gl.getExtension("WEBGL_debug_renderer_info");
+  return String(gl.getParameter(ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER));
+}
 
-  const cores = navigator.hardwareConcurrency || 0;
-  R.cores = cores;
-  add("CPU threads (logical cores)", cores ? String(cores) : "not reported", cores >= 4 ? "ok" : cores ? "warn" : "info");
-  const mem = navigator.deviceMemory;
-  add("Memory (RAM)", mem ? (mem >= 8 ? "8 GB or more (browsers cap this value at 8)" : mem + " GB") : "not reported by this browser",
-      mem ? (mem >= 8 ? "ok" : mem >= 4 ? "warn" : "bad") : "info");
-  add("Screen", screen.width + " × " + screen.height + " at " + (window.devicePixelRatio || 1) + "x scaling");
-
-  R.wasm = typeof WebAssembly === "object" && WebAssembly.validate(WASM.base);
-  add("WebAssembly", R.wasm ? "supported" : "not supported", R.wasm ? "ok" : "bad");
-  R.simd = R.wasm && WebAssembly.validate(WASM.simd);
-  add("WebAssembly SIMD", R.simd ? "supported" : "not supported (slower)", R.simd ? "ok" : "warn");
-
-  let sharedMem = false;
-  try { sharedMem = !!new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true }) && typeof SharedArrayBuffer === "function"; } catch (e) { sharedMem = false; }
-  R.threads = !!window.crossOriginIsolated && sharedMem;
-  add("WebAssembly threads", R.threads ? "available (isolation via " + R.isolation + ")" : "not available here: " + R.isolation.replace(/^unavailable: /, ""),
-      R.threads ? "ok" : "warn");
-
-  try { const w = makeWorker(); await ask(w, { ping: true }, "pong", 4000); w.terminate(); R.workers = true; }
-  catch (e) { R.workers = false; R.workerErr = e.message; }
-  add("Web Workers", R.workers ? "working" : "failed: " + R.workerErr, R.workers ? "ok" : "bad");
-
-  R.gpu = { ok: false, text: "" };
-  if (navigator.gpu) {
+// Compiles and runs a WebAssembly function inside a worker, as the demo would.
+function wasmInWorker() {
+  const code = `onmessage = async () => {
     try {
-      const adapter = await navigator.gpu.requestAdapter();
-      if (adapter) {
-        let info = adapter.info;
-        if (!info && adapter.requestAdapterInfo) { try { info = await adapter.requestAdapterInfo(); } catch (e) { info = null; } }
-        const parts = info ? [info.vendor, info.architecture, info.device, info.description].filter(Boolean) : [];
-        const f16 = adapter.features && adapter.features.has("shader-f16");
-        const maxBuf = adapter.limits && adapter.limits.maxBufferSize;
-        let deviceOk = false;
-        try { const d = await adapter.requestDevice(); deviceOk = true; d.destroy(); } catch (e) { deviceOk = false; }
-        R.gpu.ok = deviceOk;
-        R.gpu.text = (parts.length ? parts.join(" / ") : "adapter found (details hidden by browser)") +
-          (f16 ? "; fp16 shaders" : "") + (maxBuf ? "; max buffer " + Math.round(maxBuf / 1048576) + " MB" : "") +
-          (deviceOk ? "" : "; device request failed");
-      } else R.gpu.text = "API present but no GPU adapter (blocked or unsupported)";
-    } catch (e) { R.gpu.text = "error: " + e.message; }
-  } else R.gpu.text = "not available in this browser";
-  add("WebGPU (optional)", R.gpu.text, R.gpu.ok ? "ok" : "warn");
-
-  try {
-    const c = document.createElement("canvas"), gl = c.getContext("webgl2") || c.getContext("webgl");
-    let r = "not available";
-    if (gl) { const ext = gl.getExtension("WEBGL_debug_renderer_info"); r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER); }
-    add("Graphics renderer (WebGL)", String(r));
-  } catch (e) { add("Graphics renderer (WebGL)", "unavailable"); }
-
-  try {
-    const AC = window.AudioContext || window.webkitAudioContext;
-    const ac = new AC();
-    add("Audio output sample rate", ac.sampleRate + " Hz");
-    add("AudioWorklet", ac.audioWorklet ? "supported" : "not supported", ac.audioWorklet ? "ok" : "warn");
-    ac.close();
-  } catch (e) { add("Web Audio", "unavailable: " + e.message, "bad"); }
-
-  const a = document.createElement("audio"), v = document.createElement("video");
-  const fmts = [["WAV", 'audio/wav'], ["MP3", "audio/mpeg"], ["AAC/M4A", 'audio/mp4; codecs="mp4a.40.2"'],
-                ["Opus", 'audio/ogg; codecs="opus"'], ["FLAC", "audio/flac"]];
-  add("Audio formats", fmts.map(([n, t]) => n + (a.canPlayType(t) ? " ✓" : " ✗")).join("  "));
-  R.mp4 = v.canPlayType('video/mp4; codecs="avc1.42E01E, mp4a.40.2"');
-  const webm = v.canPlayType('video/webm; codecs="vp9, opus"');
-  add("Video formats", "MP4 (H.264/AAC) " + (R.mp4 ? "✓" : "✗") + "  WebM (VP9/Opus) " + (webm ? "✓" : "✗"), R.mp4 ? "ok" : "bad");
-
-  try {
-    const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null;
-    add("Browser storage available", est && est.quota ? (est.quota / 1073741824).toFixed(1) + " GB" : "not reported",
-        est && est.quota ? (est.quota > 2147483648 ? "ok" : "warn") : "info");
-  } catch (e) { add("Browser storage available", "not reported"); }
-
-  let micState = "unknown";
-  try { const p = await navigator.permissions.query({ name: "microphone" }); micState = p.state; } catch (e) { micState = "can't query"; }
-  let micCount = "";
-  try { const ds = await navigator.mediaDevices.enumerateDevices(); micCount = ds.filter((d) => d.kind === "audioinput").length + " input device(s) listed"; } catch (e) { micCount = "devices not listed"; }
-  add("Microphone (optional)", "permission " + micState + "; " + micCount, micState === "denied" ? "warn" : "info");
-
-  add("Service workers", "serviceWorker" in navigator ? "supported" : "not supported", "info");
-  renderDetails();
-}
-
-function renderDetails() {
-  const t = $("details"); t.innerHTML = "";
-  for (const d of R.details) {
-    const tr = t.insertRow();
-    tr.insertCell().textContent = d.label;
-    tr.insertCell().textContent = d.value;
-    const st = tr.insertCell(); st.className = "st";
-    if (d.status !== "info") { const p = document.createElement("span"); p.className = "pill " + d.status; p.style.minWidth = "0"; p.textContent = d.status === "ok" ? "ok" : d.status === "warn" ? "note" : "problem"; st.appendChild(p); }
-  }
-}
-
-// ---------- Speed test ----------
-async function runBench() {
-  $("bench").disabled = true;
-  const t = $("bench-table");
-  t.innerHTML = "<tr><td>Status</td><td>Running (about 5 seconds)…</td><td class='st'></td></tr>";
-  R.bench = [];
-  const T = DC.makeTables(SR, WIN, HOP, NFFT, NMELS, FMIN, FMAX);
-  await new Promise((r) => setTimeout(r, 50));
-  try {
-    const base = DC.createRunner((await WebAssembly.instantiate(WASM.base)).instance, T);
-    R.single = DC.bench(base, SR, 800);
-    R.bench.push(["One core, standard WebAssembly", Math.round(R.single) + "× real time"]);
-    if (R.simd) {
-      const simd = DC.createRunner((await WebAssembly.instantiate(WASM.simd)).instance, T);
-      R.singleSimd = DC.bench(simd, SR, 800);
-      R.bench.push(["One core, SIMD", Math.round(R.singleSimd) + "× real time (" + (R.singleSimd / R.single).toFixed(1) + "× faster)"]);
-    }
-    if (R.workers) {
-      const n = Math.max(1, Math.min(R.cores || 2, 16));
-      const ws = Array.from({ length: n }, makeWorker);
-      const bytes = R.simd ? WASM.simd : WASM.base;
-      await Promise.all(ws.map((w) => ask(w, { bytes: bytes.slice() }, "ready", 8000)));
-      const res = await Promise.all(ws.map((w) => ask(w, { go: true, ms: 1500 }, "x", 15000)));
-      ws.forEach((w) => w.terminate());
-      R.multi = res.reduce((s, r) => s + r.x, 0);
-      const one = R.singleSimd || R.single;
-      R.bench.push(["All " + n + " threads in parallel", Math.round(R.multi) + "× real time (" + (R.multi / one).toFixed(1) + "× one core)"]);
-    }
-  } catch (e) {
-    R.bench.push(["Error", e.message]);
-  }
-  const best = R.singleSimd || R.single || 0;
-  R.speedStatus = best >= 400 ? "ok" : best >= 150 ? "warn" : "bad";
-  R.speedText = best >= 400 ? "fast" : best >= 150 ? "adequate" : "slow";
-  t.innerHTML = "";
-  for (const [k, val] of R.bench) { const tr = t.insertRow(); tr.insertCell().textContent = k; tr.insertCell().textContent = val; tr.insertCell().className = "st"; }
-  const tr = t.insertRow(); tr.insertCell().textContent = "Rating"; tr.insertCell().textContent = R.speedText + " (rough guide)";
-  const st = tr.insertCell(); st.className = "st"; const p = document.createElement("span"); p.className = "pill " + R.speedStatus; p.style.minWidth = "0"; p.textContent = R.speedText; st.appendChild(p);
-  $("bench").disabled = false;
-  updateVerdict();
-}
-
-// ---------- Verdict ----------
-function setTier(id, status, label, note) { const p = $(id); p.className = "pill " + status; p.textContent = label; $(id + "n").textContent = note; R.tiers[id] = label + " — " + note; }
-function updateVerdict() {
-  if (!R.wasm || !R.workers) setTier("t1", "bad", "not possible", "This browser can't run WebAssembly workers. Use the recorded video.");
-  else {
-    const limits = [];
-    if (!R.simd) limits.push("no SIMD");
-    if (!R.threads) limits.push("no threads (" + (location.protocol === "file:" ? "opened as a file: use serve.py" : R.isolation.replace(/^unavailable: /, "")) + ")");
-    if (R.speedStatus === "bad") limits.push("slow CPU");
-    if (R.speedStatus === undefined) limits.push("speed test pending");
-    const gpu = R.gpu && R.gpu.ok ? " GPU available." : " No GPU acceleration (optional).";
-    if (limits.length === 0) setTier("t1", "ok", "ready", "Everything needed is supported." + gpu);
-    else if (limits.length === 1 && limits[0] === "speed test pending") setTier("t1", "info", "checking", "Running the speed test…");
-    else setTier("t1", "warn", "limited", "Works, with limits: " + limits.join("; ") + "." + gpu);
-  }
-  if (isLocalHost && R.isolation === "server headers") setTier("t2", R.threads ? "ok" : "warn", R.threads ? "this mode" : "check", "You're running the offline copy through serve.py now. Its result is tier 1 above.");
-  else if (location.protocol === "file:") setTier("t2", "info", "try it", "You opened the file directly. Run serve.py in this folder for the full check.");
-  else setTier("t2", "info", "needs Python", "Needs Python 3 on the computer; a web page can't check that. See \"Run it offline\" below.");
-  if (R.video === "played") setTier("t3", "ok", "plays", "The test video played. Confirm you could hear the rising tone.");
-  else if (R.video && R.video.startsWith("error")) setTier("t3", "bad", "failed", "The test video didn't play: " + R.video);
-  else setTier("t3", R.mp4 ? "ok" : "bad", R.mp4 ? "should play" : "unsupported", R.mp4 ? "MP4 (H.264/AAC) is supported. Press \"Play test video\" to confirm." : "This browser reports no MP4 (H.264/AAC) support.");
-  buildReport();
-}
-
-// ---------- Spectrogram ----------
-let spec = null, mediaEl = null, rafId = 0;
-
-function wavBlob(samples, sr) {
-  const n = samples.length, buf = new ArrayBuffer(44 + n * 2), v = new DataView(buf);
-  const w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
-  w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVE"); w(12, "fmt "); v.setUint32(16, 16, true);
-  v.setUint16(20, 1, true); v.setUint16(22, 1, true); v.setUint32(24, sr, true); v.setUint32(28, sr * 2, true);
-  v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
-  for (let i = 0; i < n; i++) v.setInt16(44 + i * 2, Math.max(-1, Math.min(1, samples[i])) * 32767, true);
-  return new Blob([buf], { type: "audio/wav" });
-}
-
-function testSignal() {
-  const secs = 8, n = SR * secs, x = new Float32Array(n);
-  let s = 7;
-  for (let i = 0; i < n; i++) {
-    const t = i / SR;
-    const chirp = 0.25 * Math.sin(2 * Math.PI * 150 * (Math.pow(40, t / secs) - 1) * secs / Math.log(40));
-    const beep = (Math.floor(t * 2) % 2 === 0 && t > 1) ? 0.08 * Math.sin(2 * Math.PI * 1000 * t) : 0;
-    const vowel = t > 5 && t < 7 ? 0.12 * [400, 800, 1200, 1600, 2400].reduce((a, f, k) => a + Math.sin(2 * Math.PI * (130 + 20 * Math.sin(3 * t)) * (k + 1) * t) * (f < 3000 ? 1 / (k + 1) : 0), 0) : 0;
-    s = (s * 1103515245 + 12345) & 0x7fffffff;
-    x[i] = chirp + beep + vowel + 0.004 * (s / 0x7fffffff - 0.5);
-  }
-  return x;
-}
-
-async function decodeTo16k(arrayBuffer) {
-  const ctx = new OfflineAudioContext(1, SR, SR);
-  const buf = await ctx.decodeAudioData(arrayBuffer);
-  const n = Math.min(buf.length, SR * MAX_SECONDS), out = new Float32Array(n);
-  for (let c = 0; c < buf.numberOfChannels; c++) { const d = buf.getChannelData(c); for (let i = 0; i < n; i++) out[i] += d[i]; }
-  if (buf.numberOfChannels > 1) for (let i = 0; i < n; i++) out[i] /= buf.numberOfChannels;
-  return { audio: out, truncated: buf.length > n, seconds: buf.length / SR };
-}
-
-let specRunner = null;
-async function getSpecRunner() {
-  if (!specRunner) {
-    const { instance } = await WebAssembly.instantiate(R.simd ? WASM.simd : WASM.base);
-    specRunner = DC.createRunner(instance, DC.makeTables(SR, WIN, HOP, NFFT, NMELS, FMIN, FMAX));
-  }
-  return specRunner;
-}
-
-function colorize(logmel, frames) {
-  let mx = -Infinity;
-  for (let i = 0; i < logmel.length; i++) if (logmel[i] > mx) mx = logmel[i];
-  const lo = mx - 8, H = NMELS, W = frames, rgba = new Uint8ClampedArray(W * H * 4);
-  for (let f = 0; f < W; f++) for (let m = 0; m < H; m++) {
-    let q = (logmel[f * H + m] - lo) / 8; q = q < 0 ? 0 : q > 1 ? 1 : q;
-    const c = Math.round(q * 255) * 3, o = ((H - 1 - m) * W + f) * 4;
-    rgba[o] = MAGMA[c]; rgba[o + 1] = MAGMA[c + 1]; rgba[o + 2] = MAGMA[c + 2]; rgba[o + 3] = 255;
-  }
-  return rgba;
-}
-
-function buildOverview(rgba, W, H) {
-  const ow = Math.min(W, 2048), img = new ImageData(ow, H), d = img.data;
-  for (let x = 0; x < ow; x++) {
-    const f0 = Math.floor((x * W) / ow), f1 = Math.max(f0 + 1, Math.floor(((x + 1) * W) / ow));
-    for (let y = 0; y < H; y++) {
-      let best = 0, bi = 0;
-      for (let f = f0; f < f1; f++) { const o = (y * W + f) * 4, lum = rgba[o] + rgba[o + 1] + rgba[o + 2]; if (lum >= best) { best = lum; bi = o; } }
-      const o2 = (y * ow + x) * 4; d[o2] = rgba[bi]; d[o2 + 1] = rgba[bi + 1]; d[o2 + 2] = rgba[bi + 2]; d[o2 + 3] = 255;
-    }
-  }
-  const c = document.createElement("canvas"); c.width = ow; c.height = H; c.getContext("2d").putImageData(img, 0, 0);
-  return c;
-}
-
-function sizeCanvas(c) { const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1; c.width = Math.max(1, Math.round(r.width * dpr)); c.height = Math.max(1, Math.round(r.height * dpr)); }
-
-const ZOOM_FRAMES = 800;
-const zoomOff = document.createElement("canvas"); zoomOff.width = ZOOM_FRAMES; zoomOff.height = NMELS;
-const zoomImg = new ImageData(ZOOM_FRAMES, NMELS);
-
-function draw() {
-  if (!spec) return;
-  const t = mediaEl ? mediaEl.currentTime : 0, center = Math.round(t * (SR / HOP));
-  const f0 = center - ZOOM_FRAMES / 2, W = spec.frames, H = NMELS, d = zoomImg.data;
-  d.fill(0);
-  for (let y = 0; y < H; y++) {
-    const a = Math.max(0, f0), b = Math.min(W, f0 + ZOOM_FRAMES);
-    if (b > a) d.set(spec.rgba.subarray((y * W + a) * 4, (y * W + b) * 4), (y * ZOOM_FRAMES + (a - f0)) * 4);
-    for (let x = 0; x < ZOOM_FRAMES; x++) { const o = (y * ZOOM_FRAMES + x) * 4 + 3; if (d[o] === 0) d[o] = 255; }
-  }
-  zoomOff.getContext("2d").putImageData(zoomImg, 0, 0);
-  const z = $("zoom"), zc = z.getContext("2d");
-  zc.imageSmoothingEnabled = true; zc.drawImage(zoomOff, 0, 0, z.width, z.height);
-  zc.fillStyle = "rgba(255,255,255,0.9)"; zc.fillRect(Math.round(z.width / 2), 0, Math.max(1, window.devicePixelRatio || 1), z.height);
-  zc.font = Math.round(12 * (window.devicePixelRatio || 1)) + "px system-ui, sans-serif"; zc.fillStyle = "rgba(255,255,255,0.85)";
-  zc.fillText(t.toFixed(2) + " s", 8 * (window.devicePixelRatio || 1), 16 * (window.devicePixelRatio || 1));
-  const ov = $("overview"), oc = ov.getContext("2d");
-  oc.imageSmoothingEnabled = true; oc.drawImage(spec.overview, 0, 0, ov.width, ov.height);
-  const px = Math.round((t / Math.max(0.001, spec.seconds)) * ov.width);
-  oc.fillStyle = "rgba(255,255,255,0.95)"; oc.fillRect(px, 0, Math.max(1, window.devicePixelRatio || 1), ov.height);
-}
-function loop() { draw(); rafId = mediaEl && !mediaEl.paused ? requestAnimationFrame(loop) : 0; }
-
-async function showSpectrogram(arrayBuffer, mediaURL, isVideo, name) {
-  $("spec-info").textContent = "Decoding…";
-  try {
-    const t0 = performance.now();
-    const dec = await decodeTo16k(arrayBuffer);
-    const t1 = performance.now();
-    const run = await getSpecRunner();
-    const logmel = run(dec.audio);
-    const t2 = performance.now();
-    const frames = logmel.length / NMELS;
-    const rgba = colorize(logmel, frames);
-    spec = { frames, rgba, overview: buildOverview(rgba, frames, NMELS), seconds: dec.audio.length / SR };
-    const m = $("media"); m.innerHTML = "";
-    mediaEl = document.createElement(isVideo ? "video" : "audio");
-    mediaEl.controls = true; mediaEl.src = mediaURL; mediaEl.playsInline = true;
-    mediaEl.addEventListener("play", () => { if (!rafId) loop(); });
-    mediaEl.addEventListener("seeked", draw); mediaEl.addEventListener("timeupdate", () => { if (!rafId) draw(); });
-    m.appendChild(mediaEl);
-    $("zoom").classList.remove("hidden"); $("overview").classList.remove("hidden");
-    sizeCanvas($("zoom")); sizeCanvas($("overview")); draw();
-    const x = spec.seconds / ((t2 - t1) / 1000);
-    R.spec = name + ": " + spec.seconds.toFixed(1) + " s" + (dec.truncated ? " (first " + MAX_SECONDS / 60 + " min of " + (dec.seconds / 60).toFixed(1) + ")" : "") +
-      "; decoded in " + Math.round(t1 - t0) + " ms; spectrogram in " + Math.round(t2 - t1) + " ms (" + Math.round(x) + "× real time)";
-    $("spec-info").textContent = R.spec + ". 80 mel bands, 20–7600 Hz, 10 ms steps. Press play.";
-    buildReport();
-  } catch (e) {
-    R.spec = name + ": could not decode (" + (e.message || e) + ")";
-    $("spec-info").textContent = R.spec + ". Try a WAV, MP3 or MP4 file.";
-    buildReport();
-  }
-}
-
-async function handleFile(file) {
-  const url = URL.createObjectURL(file);
-  await showSpectrogram(await file.arrayBuffer(), url, file.type.startsWith("video"), file.name);
-}
-
-// ---------- Video fallback ----------
-function playTestVideo() {
-  const box = $("video-test"); box.innerHTML = "";
-  const v = document.createElement("video");
-  v.controls = true; v.playsInline = true; v.src = "test-video.mp4";
-  box.appendChild(v);
-  $("video-result").textContent = "Loading…";
-  let done = false;
-  v.addEventListener("timeupdate", () => {
-    if (!done && v.currentTime > 1) { done = true; R.video = "played"; $("video-result").textContent = "Playing ✓  Can you hear a rising tone?"; updateVerdict(); }
+      const { instance } = await WebAssembly.instantiate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,127,3,2,1,0,7,5,1,1,102,0,0,10,6,1,4,0,65,42,11]));
+      postMessage(instance.exports.f() === 42 ? "yes" : "failed: wrong result");
+    } catch (e) { postMessage("failed: " + e.message); }
+  };`;
+  return new Promise((yes, no) => {
+    const w = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" })));
+    w.onmessage = (e) => { w.terminate(); yes(e.data); };
+    w.onerror = (e) => no(new Error(e.message || "worker blocked"));
+    w.postMessage(0);
   });
-  v.addEventListener("error", () => {
-    const code = v.error ? v.error.code : "?";
-    R.video = "error (code " + code + ")"; $("video-result").textContent = "Couldn't play the test video (error " + code + ")."; updateVerdict();
-  });
-  v.play().catch((e) => { $("video-result").textContent = "Press play on the video (" + e.message + ")"; });
 }
 
-// ---------- Report ----------
-function buildReport() {
-  const L = [];
-  L.push("demo-check report v" + VERSION + " — " + new Date().toString());
-  L.push("");
-  L.push("Tier 1, live in browser: " + (R.tiers.t1 || "pending"));
-  L.push("Tier 2, offline + serve.py: " + (R.tiers.t2 || "pending"));
-  L.push("Tier 3, recorded video: " + (R.tiers.t3 || "pending"));
-  L.push("");
-  L.push("Details");
-  for (const d of R.details) L.push("  " + d.label + ": " + d.value);
-  L.push("");
-  L.push("Speed");
-  if (R.bench.length) for (const [k, v] of R.bench) L.push("  " + k + ": " + v); else L.push("  pending");
-  if (R.speedText) L.push("  Rating: " + R.speedText);
-  L.push("");
-  L.push("Spectrogram test: " + (R.spec || "not run"));
-  L.push("Video test: " + (R.video || "not run"));
-  L.push("");
-  L.push("User agent: " + (R.browser ? R.browser.ua : navigator.userAgent));
-  $("report").value = L.join("\n");
+// Scrolls a color pattern with moving text at 1920 x 1080 for two seconds and times the frames.
+async function animation() {
+  const W = 800, H = 80, c = document.createElement("canvas"), small = document.createElement("canvas");
+  c.id = "anim"; c.width = 1920; c.height = 1080; small.width = W; small.height = H;
+  const g = c.getContext("2d"), sg = small.getContext("2d"), img = sg.createImageData(W, H), px = new Uint32Array(img.data.buffer);
+  const frame = () => new Promise(requestAnimationFrame);
+  document.body.appendChild(c);
+  try {
+    for (;;) {
+      if (document.hidden) await new Promise((r) => document.addEventListener("visibilitychange", r, { once: true }));
+      let hidden = document.hidden;
+      const onHide = () => { hidden = true; };
+      document.addEventListener("visibilitychange", onHide);
+      const times = [];
+      let start = 0;
+      while (!hidden) {
+        const now = await frame();
+        start = start || now;
+        if (now - start > 300) times.push(now); // skip the first frames while things warm up
+        if (now - start > 2300) break;
+        const shift = Math.round((now - start) / 10);
+        for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+          const v = ((x + shift) * 3 ^ y * 5) & 255;
+          px[y * W + x] = (0xff000000 | v << 16 | (255 - v) << 8 | (v * 2 & 255)) >>> 0;
+        }
+        sg.putImageData(img, 0, 0);
+        g.drawImage(small, 0, 0, c.width, c.height);
+        g.fillStyle = "#fff"; g.font = "64px system-ui, sans-serif";
+        for (let i = 0; i < 12; i++) g.fillText("Testing animation", (i * 397 + shift * 4) % 1900, 80 + i * 84);
+      }
+      document.removeEventListener("visibilitychange", onHide);
+      if (hidden) continue; // browsers pause hidden tabs, so start again when it's visible
+      const gaps = times.slice(1).map((t, i) => t - times[i]);
+      if (!gaps.length) return "0 frames per second (choppy)";
+      const fps = Math.round(1000 * gaps.length / (times[times.length - 1] - times[0]));
+      return fps + " frames per second, slowest frame " + Math.round(Math.max(...gaps)) + " ms (" + (fps >= 50 ? "smooth" : fps >= 30 ? "acceptable" : "choppy") + ")";
+    }
+  } finally { c.remove(); }
 }
 
-async function copyReport() {
-  const ta = $("report"), text = ta.value;
+async function main() {
+  render();
+  await isolate();
+  const [sys, wasm, webgpu, memory, simd, threads, renderer] = await Promise.all([
+    system(), attempt(wasmInWorker), attempt(gpu),
+    attempt(async () => { new WebAssembly.Memory({ initial: 16384 }); return "yes"; }),
+    attempt(async () => WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,5,1,96,0,1,123,3,2,1,0,10,10,1,8,0,65,0,253,15,253,98,11])) ? "yes" : "no"),
+    attempt(async () => { if (!window.crossOriginIsolated) return "no"; new WebAssembly.Memory({ initial: 1, maximum: 1, shared: true }); return "yes"; }),
+    attempt(async () => graphics()),
+  ]);
+  const missing = [["SIMD", simd], ["threads", threads], ["1 GB of memory", memory]].filter(([, v]) => v !== "yes").map(([k]) => k);
+  S.live = wasm !== "yes" ? "not possible (WebAssembly " + wasm + ")" : missing.length ? "limited (missing: " + missing.join(", ") + ")" : "supported";
+  const ram = navigator.deviceMemory;
+  S.rows = [
+    ["Browser", sys.browser], ["Operating system", sys.os],
+    ["CPU threads", String(navigator.hardwareConcurrency || "not reported")],
+    ["Memory (RAM)", ram ? (ram >= 8 ? "at least " : "about ") + ram + " GB" : "not reported by this browser"],
+    ["Graphics", renderer], ["WebGPU (optional)", webgpu],
+    ["Screen", screen.width + " × " + screen.height + " at " + Math.round(devicePixelRatio * 100) + "%"],
+    ["WebAssembly", wasm], ["WebAssembly SIMD", simd], ["WebAssembly threads", threads], ["1 GB memory available", memory],
+    ["Opened from", location.protocol === "file:" ? "a file" : location.host],
+  ];
+  render();
+  try { S.animation = await animation(); } catch (e) { S.animation = "failed: " + e.message; }
+  render();
+}
+
+const video = $("video");
+video.addEventListener("timeupdate", () => {
+  if (video.currentTime > 1 && S.video !== "plays") { S.video = video.videoWidth ? "plays" : "sound only, no picture"; render(); }
+});
+video.addEventListener("error", () => { S.video = "failed (error " + (video.error ? video.error.code : "unknown") + ")"; render(); });
+const answers = [...document.querySelectorAll(".heard")];
+for (const b of answers) b.onclick = () => {
+  for (const x of answers) x.setAttribute("aria-pressed", String(x === b));
+  S.sound = b.textContent.toLowerCase(); render();
+};
+$("copy").onclick = async () => {
   let ok = false;
-  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); ok = true; } } catch (e) { ok = false; }
-  if (!ok) { ta.focus(); ta.select(); try { ok = document.execCommand("copy"); } catch (e) { ok = false; } }
-  $("copied").textContent = ok ? "Copied." : "Select the text above and copy it.";
-}
-function saveReport() {
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(new Blob([$("report").value], { type: "text/plain" }));
-  a.download = "demo-check-report.txt"; document.body.appendChild(a); a.click(); a.remove();
-}
-
-// ---------- Wiring ----------
-function wire() {
-  const drop = $("drop"), input = $("file");
-  $("pick").onclick = () => input.click();
-  input.onchange = () => { if (input.files[0]) handleFile(input.files[0]); };
-  ["dragenter", "dragover"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
-  ["dragleave", "drop"].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
-  drop.addEventListener("drop", (e) => { const f = e.dataTransfer.files[0]; if (f) handleFile(f); });
-  $("gen").onclick = async () => {
-    const x = testSignal(), blob = wavBlob(x, SR);
-    await showSpectrogram(await blob.arrayBuffer(), URL.createObjectURL(blob), false, "test signal");
-  };
-  $("overview").addEventListener("click", (e) => {
-    if (!spec || !mediaEl) return;
-    const r = e.currentTarget.getBoundingClientRect();
-    mediaEl.currentTime = ((e.clientX - r.left) / r.width) * spec.seconds; draw();
-  });
-  window.addEventListener("resize", () => { if (spec) { sizeCanvas($("zoom")); sizeCanvas($("overview")); draw(); } });
-  $("bench").onclick = runBench;
-  $("play-test").onclick = playTestVideo;
-  $("copy").onclick = copyReport;
-  $("save").onclick = saveReport;
-  if (location.protocol === "file:" || isLocalHost) $("offline").classList.add("hidden");
-}
-
-(async function main() {
-  wire();
-  R.isolation = await ensureIsolation();
-  if (R.isolation === "reloading") return;
-  await runChecks();
-  updateVerdict();
-  await runBench();
-})();
+  try { await navigator.clipboard.writeText($("report").value); ok = true; }
+  catch (e) { $("report").focus(); $("report").select(); ok = document.execCommand("copy"); }
+  $("copied").textContent = ok ? "Copied. Paste it into an email reply." : "Couldn't copy. Select the text below and copy it.";
+};
+main();
 </script>
 </body>
 </html>
